@@ -237,6 +237,53 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
     const m = new Mesh(g, new MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, side: DoubleSide }));
     m.renderOrder = order; viewer.renderer.addObject(m); return m;
   }
+  // ---------- Chữ nổi 3D liên hệ treo trên bầu trời (ngẩng lên là thấy, 4 hướng) ----------
+  function skyTextCanvas() {
+    const L = ND.lien_he, F = '"Be Vietnam Pro",Arial,sans-serif';
+    const cv = document.createElement('canvas'), g = cv.getContext('2d');
+    const l1 = L.ten, l2 = L.sdt, f1 = 150, f2 = 210, D = 16;     // D: độ dày khối chữ
+    g.font = `800 ${f2}px ${F}`; const w2 = g.measureText(l2).width;
+    g.font = `800 ${f1}px ${F}`; const w1 = g.measureText(l1).width;
+    cv.width = Math.ceil(Math.max(w1, w2) + 120 + D); cv.height = f1 + f2 + 150 + D;
+    const lines = [[l1, f1, 40 + f1 * 0.85], [l2, f2, 40 + f1 + 35 + f2 * 0.85]];
+    g.textAlign = 'center'; const cx = cv.width / 2 - D / 2;
+    for (const [t, f, y] of lines) {
+      g.font = `800 ${f}px ${F}`; g.lineJoin = 'round';
+      g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetX = D + 6; g.shadowOffsetY = D + 10;
+      g.fillStyle = '#3a2508'; g.fillText(t, cx + D, y + D); g.restore();            // bóng đổ
+      for (let k = D; k >= 1; k--) {                                                 // khối đùn 3D
+        g.fillStyle = `rgb(${Math.round(96 + 60 * (1 - k / D))},${Math.round(62 + 40 * (1 - k / D))},${Math.round(14 + 10 * (1 - k / D))})`;
+        g.fillText(t, cx + k, y + k);
+      }
+      const gr = g.createLinearGradient(0, y - f * 0.85, 0, y + f * 0.1);           // mặt chữ vàng ánh kim
+      gr.addColorStop(0, '#fff6d6'); gr.addColorStop(0.45, '#f2cf72'); gr.addColorStop(0.55, '#d9a93e'); gr.addColorStop(1, '#ffe39a');
+      g.lineWidth = f * 0.05; g.strokeStyle = '#fffbe8'; g.strokeText(t, cx, y);
+      g.fillStyle = gr; g.fillText(t, cx, y);
+    }
+    return cv;
+  }
+  let skyMeshes = [];
+  function buildSky() {
+    skyMeshes.forEach(m => { viewer.renderer.removeObject(m); m.geometry.dispose(); m.material.dispose(); }); skyMeshes = [];
+    const cv = skyTextCanvas(), tex = texOf(new CanvasTexture(cv)), asp = cv.height / cv.width;
+    const v = (yaw, pitch, r = 1) => viewer.dataHelper.sphericalCoordsToVector3({ yaw, pitch }, new Vector3(), r);
+    const PITCH = 26 * R, RAD = 8, W = 2 * RAD * Math.tan(21 * R), Hh = W * asp;
+    for (const yd of [0, 90, 180, 270]) {
+      const y = yd * R, c = v(y, PITCH, RAD);
+      const right = v(y + 0.01, PITCH).sub(v(y, PITCH)).normalize(), up = v(y, PITCH + 0.01).sub(v(y, PITCH)).normalize();
+      const p = (a, b) => c.clone().addScaledVector(right, a * W / 2).addScaledVector(up, b * Hh / 2);
+      const q = [p(-1, 1), p(1, 1), p(1, -1), p(-1, -1)];
+      const geo = new BufferGeometry();
+      geo.setAttribute('position', new Float32BufferAttribute(q.flatMap(o => [o.x, o.y, o.z]), 3));
+      geo.setAttribute('uv', new Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+      geo.setIndex([0, 1, 2, 0, 2, 3]);
+      const m = new Mesh(geo, new MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, side: DoubleSide }));
+      m.renderOrder = 90; viewer.renderer.addObject(m); skyMeshes.push(m);
+    }
+    viewer.needsUpdate();
+  }
+  let skyFont = false;                                   // tải cả bộ dấu tiếng Việt cho chữ vẽ trên canvas
+  document.fonts && document.fonts.load('800 150px "Be Vietnam Pro"', ND.lien_he.ten + ' ' + ND.lien_he.sdt + ' ươ').then(() => { skyFont = true; if (skyMeshes.length) buildSky(); });
   let planMeshes = [], planTex = null;
   function removePlan() { planMeshes.forEach(m => { viewer.renderer.removeObject(m); m.geometry.dispose(); m.material.dispose(); }); planMeshes = []; viewer.needsUpdate(); }
   const texOf = (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -523,7 +570,6 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
     const t = (x, y) => `<text x="${x}" y="${y}" transform="rotate(-22 ${x} ${y})" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-size="17" font-weight="800" fill="rgba(255,255,255,.24)" stroke="rgba(0,0,0,.14)" stroke-width=".7">${txt}</text>`;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${t(W * .25, H * .3)}${t(W * .75, H * .8)}</svg>`;
     const bg = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-    $('wm').style.backgroundImage = bg;
     const w2 = document.createElement('div'); w2.className = 'wm'; w2.style.backgroundImage = bg; $('lb').appendChild(w2);
   }
   $('callLink').href = 'tel:' + L.sdt.replace(/\s/g, '');
@@ -552,7 +598,7 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
   viewer.addEventListener('ready', () => {
     $('loadBar').style.width = '100%';
     $('btnStart').disabled = false; $('startTxt').textContent = 'Khám phá 360°';
-    updateUI(); drawMaps(); buildPlan(S[st.i]);
+    updateUI(); drawMaps(); buildPlan(S[st.i]); buildSky();
   }, { once: true });
   document.fonts && document.fonts.ready.then(() => drawLabels(true));
   $('btnStart').addEventListener('click', () => {
