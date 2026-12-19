@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flycam 360° Tòa CHC01 – KĐT Thanh Hà</title>
+<meta name="claude:search" content="Tour flycam 360 độ nhìn từ trên cao xuống lô B1.2, tòa chung cư thương mại CHC01 trong KĐT Thanh Hà Cienco 5. Người xem kéo để xoay ảnh toàn cảnh, đổi độ cao bay, bật lớp quy hoạch đường và metro, xem nhãn tiện ích, mặt bằng căn hộ và thư viện ảnh flycam. Giao diện xanh navy và vàng đồng, bản đồ vệ tinh nhỏ có hướng nhìn, giống các trang tham quan ảo 360 bất động sản.">
+<meta name="description" content="Flycam 360° thực tế ngày 18/12/2026 — Tòa CHC01, chung cư thương mại B1.2, KĐT Thanh Hà Cienco 5.">
+<meta property="og:title" content="Flycam 360° Tòa CHC01 – KĐT Thanh Hà Cienco 5">
+<meta property="og:image" content="img/bia.jpg">
+<meta name="theme-color" content="#0b1d33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%23e6a33a%27/%3E%3Cpath d=%27M14 28V15h4v13m4 0V12h4v16%27 stroke=%27%231d1406%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.css">
+<link rel="stylesheet" href="style.css?v=16">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js",
+  "@photo-sphere-viewer/core": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.module.js",
+  "@photo-sphere-viewer/markers-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.module.js",
+  "@photo-sphere-viewer/equirectangular-tiles-adapter": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/equirectangular-tiles-adapter@5.15.1/index.module.js",
+  "@photo-sphere-viewer/autorotate-plugin": "https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/autorotate-plugin@5.15.1/index.module.js"
+} }
+</script>
+</head>
+<body>
+<div id="viewer"></div>
+
+<!-- Màn mở đầu -->
+<section id="intro" class="intro">
+  <div class="intro-bg" id="introBg"></div>
+  <div class="intro-in">
+    <p class="kicker">KĐT Thanh Hà Cienco 5 · Chung cư thương mại B1.2</p>
+    <h1>Tòa CHC01<span>Flycam 360° thực tế</span></h1>
+    <p class="lead">Bay lên trên công trường lô B1.2 ngày 18/12/2026 — xoay 360°, đổi độ cao, xem hạ tầng quy hoạch quanh dự án.</p>
+    <button id="btnStart" class="btn-start" type="button" disabled>
+      <span class="ring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      <span id="startTxt">Đang tải ảnh 360°…</span>
+    </button>
+    <div class="bar"><i id="loadBar"></i></div>
+  </div>
+</section>
+
+<!-- Thương hiệu -->
+<header class="brand" id="brand">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M14 27V15h4v12m4 0V12h4v15" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></div>
+  <div class="brand-t">
+    <small>KĐT Thanh Hà Cienco 5</small>
+    <b>TÒA CHC01</b>
+    <span id="sceneLine">Flycam 360° · 18/12/2026</span>
+  </div>
+</header>
+
+<!-- Nút công cụ góc phải -->
+<nav class="tools" aria-label="Công cụ">
+  <button class="tb" id="btnInfo" type="button" title="Thông tin dự án"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Dự án</span></button>
+  <button class="tb" id="btnPhotos" type="button" title="Ảnh flycam"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg><span>Ảnh</span></button>
+  <button class="tb" id="btnShare" type="button" title="Chia sẻ liên kết"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="m8.2 10.9 7.6-3.8M8.2 13.1l7.6 3.8"/></svg><span>Chia sẻ</span></button>
+  <button class="tb" id="btnFs" type="button" title="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Toàn màn</span></button>
+</nav>
+
+<!-- Lớp hiển thị -->
+<div class="layers" role="group" aria-label="Lớp hiển thị">
+  <button type="button" class="seg on" data-layer="hientai">Hiện trạng</button>
+  <button type="button" class="seg" data-layer="quyhoach">Quy hoạch</button>
+  <button type="button" class="seg tgl on" id="btnPlan" title="Bật/tắt mặt bằng căn hộ trên ảnh"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M9 5v14M15 5v6M15 15v4M3 12h6M15 11h6"/></svg><span>Mặt bằng</span></button>
+  <button type="button" class="seg tgl on" id="btnLabels" title="Bật/tắt nhãn"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span>Nhãn</span></button>
+</div>
+
+<!-- Đổi độ cao (cụm cảnh bay cùng một điểm) -->
+<div class="alt" id="altBox" hidden>
+  <p>Độ cao</p>
+  <div id="altBtns"></div>
+</div>
+
+<!-- Bản đồ nhỏ + la bàn -->
+<button class="mini" id="mini" type="button" title="Mở bản đồ">
+  <div class="mini-map" id="miniMap"></div>
+  <div class="rose" id="rose" aria-hidden="true"><i class="b" title="Bắc">B</i><i title="Đông">Đ</i><i title="Nam">N</i><i title="Tây">T</i></div>
+</button>
+
+<!-- Thanh điều hướng cảnh -->
+<footer class="dock" id="dock">
+  <div class="dock-row">
+    <button class="nav" id="btnPrev" type="button" aria-label="Cảnh trước"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="now" id="btnStrip" type="button">
+      <span class="num" id="sceneNum">1/7</span>
+      <span class="nm"><b id="sceneName">—</b><small id="sceneAlt">—</small></span>
+      <svg class="chev" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
+    </button>
+    <button class="nav" id="btnNext" type="button" aria-label="Cảnh sau"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span class="sep"></span>
+    <button class="nav sm" id="btnRot" type="button" title="Tự xoay"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+    <button class="nav sm" id="btnOut" type="button" title="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="nav sm" id="btnIn" type="button" title="Phóng to"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div class="strip" id="strip" hidden></div>
+</footer>
+
+<!-- Thẻ căn hộ khi bấm vào mặt bằng -->
+<div class="ucard" id="ucard" hidden>
+  <button class="x" id="ucardX" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="u-hd"><b id="uName">CH:01</b><span id="uType">2PN</span></div>
+  <p id="uArea"></p>
+  <ul id="uView"></ul>
+  <p class="u-note">Hướng ghi theo mặt bằng CĐT, trục nhà lệch khoảng 20° so với trục Đông–Tây.</p>
+  <div class="u-row"><button type="button" id="uPlan">Xem bản vẽ căn</button><button type="button" id="uAsk" class="hot">Nhận báo giá căn này</button></div>
+</div>
+
+<button class="cta" id="btnCta" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg><span>Nhận bảng hàng</span></button>
+
+<div class="hint" id="hint"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.5-1.7L9 15"/></svg>Kéo để xoay · chụm/cuộn để phóng to</div>
+
+<!-- Bảng thông tin dự án -->
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-hd">
+    <div><small>Chung cư thương mại B1.2</small><b>Tòa CHC01 · KĐT Thanh Hà</b></div>
+    <button class="x" type="button" data-close="panel" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" data-tab="tq" class="on">Tổng quan</button>
+    <button type="button" role="tab" data-tab="ch">Căn hộ</button>
+    <button type="button" role="tab" data-tab="kn">Kết nối</button>
+    <button type="button" role="tab" data-tab="ti">Tiện ích</button>
+  </div>
+  <div class="panel-bd" id="panelBody"></div>
+</aside>
+
+<!-- Liên hệ -->
+<div class="sheet" id="contact" aria-hidden="true">
+  <div class="sheet-in">
+    <button class="x" type="button" data-close="contact" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <img src="img/phoi-canh.jpg" alt="Phối cảnh tòa CHC01">
+    <p class="kicker">32–34 triệu/m² dự kiến · HĐMB trực tiếp CĐT</p>
+    <h2>Nhận bảng hàng CHC01</h2>
+    <p id="ctaText"></p>
+    <a class="call" id="callLink" href="#"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg><span id="callTxt"></span></a>
+    <div class="row2">
+      <a class="zalo" id="zaloLink" href="#">Nhắn Zalo</a>
+      <button class="copy" id="btnCopyPhone" type="button">Sao chép số</button>
+    </div>
+  </div>
+</div>
+
+<!-- Xem ảnh lớn -->
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lb-top"><span id="lbCap"></span><button class="x" type="button" data-close="lb" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="lb-track" id="lbTrack"></div>
+  <button class="lb-nav l" id="lbPrev" type="button" aria-label="Ảnh trước"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button class="lb-nav r" id="lbNext" type="button" aria-label="Ảnh sau"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+
+<!-- Bản đồ lớn -->
+<div class="map-big" id="mapBig" aria-hidden="true">
+  <div class="mb-in">
+    <div class="mb-hd"><b>Vị trí các điểm bay</b><button class="x" type="button" data-close="mapBig" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="mb-map"><div class="mb-zoom"><img src="img/ban-do.jpg" alt="Ảnh vệ tinh khu vực dự án"><svg id="bigSvg" viewBox="0 0 1024 1024"></svg></div></div>
+    <p class="note">Chạm một điểm để bay tới. Ảnh vệ tinh: Esri World Imagery.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="noi_dung.js?v=16"></script>
+<script src="du_lieu.js?v=16"></script>
+<script type="module" src="app.js?v=16"></script>
+</body>
+</html>
