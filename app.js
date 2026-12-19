@@ -27,10 +27,15 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
   const svg = (k, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}">${ICON[k] || ''}</svg>`;
   const G = ND.nhom_tien_ich;
 
+  // Điện thoại/máy tính bảng: tối đa mức 8192 px (ô 1024) để trình duyệt iPhone/Zalo không hết bộ nhớ.
+  // Máy tính: thêm mức nét 12000 px (ô 1500) khi phóng to.
+  const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 820;
+  const LV = [{ width: 4096, cols: 4, rows: 2, p: '0' }, { width: 8192, cols: 8, rows: 4, p: 'm' }]
+    .concat(MOBILE ? [] : [{ width: 12000, cols: 8, rows: 4, p: '1' }]);
   const panoOf = s => ({
     baseUrl: `pano/${s.id}/base.jpg`,
-    levels: [{ width: 4096, cols: 4, rows: 2 }, { width: 12000, cols: 8, rows: 4 }],
-    tileUrl: (c, r, l) => `pano/${s.id}/${l}_${c}_${r}.jpg`,
+    levels: LV.map(({ width, cols, rows }) => ({ width, cols, rows })),
+    tileUrl: (c, r, l) => `pano/${s.id}/${LV[l].p}_${c}_${r}.jpg`,
   });
   const portrait = () => innerHeight > innerWidth * 1.15;
   const sp = s => Math.max(-72, s.start.pitch - (portrait() ? 9 : 0));      // khung dọc: cúi thêm để CHC01 lên giữa
@@ -39,9 +44,14 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
   const s0 = S[st.i];
   $('introBg').style.backgroundImage = `url(pano/${s0.id}/thumb.jpg)`;
 
+  try {                                                 // điện thoại màn dpr 3: vẽ ở 2 là đủ nét, nhẹ hơn nhiều
+    const real = window.devicePixelRatio || 1;
+    const cap = (matchMedia('(pointer:coarse)').matches ? 1.75 : 2);
+    if (real > cap) Object.defineProperty(window, 'devicePixelRatio', { get: () => cap, configurable: true });
+  } catch (e) {}
   const viewer = new Viewer({
     container: $('viewer'),
-    adapter: [EquirectangularTilesAdapter, { showErrorTile: false, baseBlur: true }],
+    adapter: [EquirectangularTilesAdapter, { showErrorTile: false, baseBlur: true, antialias: !MOBILE }],
     panorama: panoOf(s0),
     defaultYaw: s0.start.yaw * R,
     defaultPitch: Math.min(0, s0.start.pitch + 14) * R,
@@ -150,7 +160,7 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
   const numCv = document.createElement('canvas'), roseCv = document.createElement('canvas');
   let numTex = null, roseTex = null;
   function drawNums(h) {                               // h: hướng la bàn người xem đang nhìn (độ)
-    const t = MB.tex, CW = 2400, CH = Math.round(CW * (t.y1 - t.y0) / (t.x1 - t.x0)), k = CW / (t.x1 - t.x0);
+    const t = MB.tex, CW = 1800, CH = Math.round(CW * (t.y1 - t.y0) / (t.x1 - t.x0)), k = CW / (t.x1 - t.x0);
     if (numCv.width !== CW) { numCv.width = CW; numCv.height = CH; }
     const g = numCv.getContext('2d'); g.clearRect(0, 0, CW, CH);
     const rot = (h - (MB.phuong_vi - 90)) * R;          // trên ảnh mặt bằng, phía trên = phương vị (trục nhà − 90°)
@@ -296,7 +306,8 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
     }
   }
   let dcq = 0;
-  viewer.addEventListener('render', () => { if (!dcq) dcq = requestAnimationFrame(() => { dcq = 0; planVis(); declutter(); }); });
+  let dcLast = 0;
+  viewer.addEventListener('render', () => { const now = performance.now(); if (dcq || now - dcLast < 120) { if (!dcq) dcq = setTimeout(() => { dcq = 0; dcLast = performance.now(); planVis(); declutter(); }, 130); return; } dcLast = now; planVis(); declutter(); });
 
   markers.addEventListener('select-marker', ({ marker }) => {
     st.mkAt = Date.now();
@@ -433,7 +444,8 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
       $('bigSvg').insertAdjacentHTML('afterbegin', `<g class="bc">${c}</g>`);
     }
   }
-  viewer.addEventListener('position-updated', () => { updateCompass(); drawLabels(); });
+  let lblT = 0;
+  viewer.addEventListener('position-updated', () => { updateCompass(); clearTimeout(lblT); lblT = setTimeout(() => drawLabels(), 180); });
   viewer.addEventListener('zoom-updated', updateCompass);
   addEventListener('resize', updateCompass);
   $('mini').addEventListener('click', () => { open('mapBig'); updateCompass(); });
