@@ -4,7 +4,7 @@ window.NOI_DUNG = {
   nhom: 'Chung cư thương mại B1.2',
   kdt: 'KĐT Thanh Hà Cienco 5',
   ngay_bay: '18/12/2026',
-  lien_he: { sdt: '0969 418 896', zalo: '0969418896', loi_moi: 'Nhận bảng hàng, mặt bằng chi tiết từng căn và phương án tài chính' },
+  lien_he: { ten: 'Ms Phương', sdt: '0969 418 896', zalo: '0969418896', loi_moi: 'Nhận bảng hàng, mặt bằng chi tiết từng căn và phương án tài chính' },
 
   thong_so: [
     ['15', 'tầng nổi', '2 tầng hầm'],

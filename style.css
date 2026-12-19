@@ -1,7 +1,7 @@
 :root{
   --navy:#0b1d33;--deep:#071426;--gold:#e6b35a;--amber:#f4a62a;--orange:#ff8a2a;--cream:#f6efe2;
   --glass:rgba(8,22,40,.86);--line:rgba(255,255,255,.14);--ink:#fff;--mute:rgba(255,255,255,.72);
-  --r:14px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+  --r:14px;--sb:env(safe-area-inset-bottom,0px);--st:calc(env(safe-area-inset-top,0px) + var(--tl));--tl:30px;
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
@@ -294,3 +294,11 @@ h3{margin:18px 0 6px;font-size:14px;color:var(--gold)}
 }
 @media (max-width:420px){ .tools .tb:nth-child(4){display:none} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Dòng liên hệ trên cùng + chữ chìm số điện thoại (nhận diện, chống lấy ảnh) */
+.topline{position:fixed;z-index:65;top:0;left:0;right:0;height:calc(var(--tl) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#0b1d33,#13304f 50%,#0b1d33);border-bottom:1px solid rgba(231,193,107,.45);color:#fff;font-weight:800;font-size:15px;letter-spacing:.3px;text-decoration:none;white-space:nowrap}
+.topline b{color:#e7c16b;font-weight:800}
+.topline svg{width:15px;height:15px;fill:#e7c16b}
+.wm{position:fixed;inset:0;z-index:10;pointer-events:none;background-repeat:repeat;opacity:1}
+.lb .wm{position:absolute;z-index:3}
+@media (max-width:640px){:root{--tl:28px}.topline{font-size:14px}}

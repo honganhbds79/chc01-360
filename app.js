@@ -515,7 +515,17 @@ import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, Textur
   // ---------- Liên hệ ----------
   const L = ND.lien_he;
   $('ctaText').textContent = L.loi_moi;
-  $('callTxt').textContent = L.sdt;
+  $('callTxt').textContent = L.ten + ' · ' + L.sdt;
+  $('topline').href = 'tel:' + L.sdt.replace(/\s/g, '');
+  $('topline').innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg>' + L.ten + ' · <b>' + L.sdt + '</b>';
+  {                                                       // chữ chìm lặp chéo trên nền ảnh 360 và ảnh xem lớn
+    const txt = `${L.ten} · ${L.sdt}`, W = 380, H = 220;
+    const t = (x, y) => `<text x="${x}" y="${y}" transform="rotate(-22 ${x} ${y})" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-size="17" font-weight="800" fill="rgba(255,255,255,.24)" stroke="rgba(0,0,0,.14)" stroke-width=".7">${txt}</text>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${t(W * .25, H * .3)}${t(W * .75, H * .8)}</svg>`;
+    const bg = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+    $('wm').style.backgroundImage = bg;
+    const w2 = document.createElement('div'); w2.className = 'wm'; w2.style.backgroundImage = bg; $('lb').appendChild(w2);
+  }
   $('callLink').href = 'tel:' + L.sdt.replace(/\s/g, '');
   $('zaloLink').href = 'https://zalo.me/' + L.zalo;
   $('zaloLink').target = '_blank'; $('zaloLink').rel = 'noopener';
