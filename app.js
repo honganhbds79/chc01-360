@@ -100,7 +100,7 @@ await window.GATE;                                       // chờ nhập đúng 
       L.push({ id: 'qh-' + q.id, polygon: pp(q.ring), className: 'mk-b12',
         svgStyle: { fill: col + '1f', stroke: 'rgba(255,255,255,0.75)', strokeWidth: '2px', strokeDasharray: '7 6', strokeLinejoin: 'round' }, data: { kind: 'qh' } });
       if (q.lab) L.push({ id: 'qhl-' + q.id, position: { yaw: q.lab[0] * R, pitch: q.lab[1] * R }, anchor: 'bottom center', zIndex: 28, scale: { zoom: [0.85, 1.2] },
-        element: reg(mk(`<div class="mk mk-poi" style="--c:${col}"><div class="tag"><span class="ic">${svg(q.nhom)}</span><span><small>${esc(q.nho)}</small><b>${esc(q.ten)}</b></span></div><div class="pole"></div><div class="dot"></div></div>`), 58 - q.d / 1000),
+        element: reg(mk(`<div class="mk mk-poi" style="--c:${col}"><div class="tag"><span class="ic">${svg(q.nhom)}</span><span><small>${esc(q.nho)}</small><b>${esc(q.ten).replace('|', '<br>')}</b></span></div><div class="pole"></div><div class="dot"></div></div>`), 58 - q.d / 1000),
         data: { kind: 'poi', m: { yaw: q.lab[0], pitch: q.lab[1] } } });
     }
     if (s.thcs && s.thcs.length > 2) L.push({ id: 'thcs', polygon: pp(s.thcs), className: 'mk-b12',
@@ -118,7 +118,7 @@ await window.GATE;                                       // chờ nhập đúng 
       if (m.kind === 'poi') {
         const g = G[m.grp] || G.canhquan;
         L.push({ id: m.id, position: { yaw: m.yaw * R, pitch: m.pitch * R }, anchor: 'bottom center', zIndex: 30, scale: { zoom: [0.85, 1.25] },
-          element: reg(mk(`<div class="mk mk-poi" style="--c:${g.mau}"><div class="tag"><span class="ic">${svg(m.grp)}</span><span><small>${esc(m.small)}</small><b>${esc(m.big)}</b></span></div><div class="pole"></div><div class="dot"></div></div>`), 60 - m.d / 1000),
+          element: reg(mk(`<div class="mk mk-poi" style="--c:${g.mau}"><div class="tag"><span class="ic">${svg(m.grp)}</span><span><small>${esc(m.small)}</small><b>${esc(m.big).replace('|', '<br>')}</b></span></div><div class="pole"></div><div class="dot"></div></div>`), 60 - m.d / 1000),
           data: { kind: 'poi', m } });
       } else if (m.kind === 'far') {
         L.push({ id: m.id, position: { yaw: m.yaw * R, pitch: m.pitch * R }, anchor: 'bottom center', zIndex: 25, scale: { zoom: [0.9, 1.2] },
@@ -520,7 +520,7 @@ await window.GATE;                                       // chờ nhập đúng 
       const s = S[st.i], pois = s.markers.filter(m => m.kind === 'poi');
       return Object.entries(G).map(([g, v]) => {
         const items = pois.filter(m => m.grp === g); if (!items.length) return '';
-        return `<h3 style="color:${v.mau}">${esc(v.ten)}</h3><ul class="list">${items.map(m => `<li><i style="background:${v.mau}"></i><span><b>${esc(m.big)}</b><small>${esc(m.small)}</small></span><button type="button" data-poi="${esc(m.id)}">Xem</button></li>`).join('')}</ul>`;
+        return `<h3 style="color:${v.mau}">${esc(v.ten)}</h3><ul class="list">${items.map(m => `<li><i style="background:${v.mau}"></i><span><b>${esc(m.big).replace('|', ' – ')}</b><small>${esc(m.small)}</small></span><button type="button" data-poi="${esc(m.id)}">Xem</button></li>`).join('')}</ul>`;
       }).join('') + '<p class="note">Thời gian đi bộ tính từ tòa CHC01 (ước tính).</p>';
     },
   };
