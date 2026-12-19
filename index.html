@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.css">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js",
@@ -45,7 +45,7 @@
 <script>
 // Khoá xem bằng mã chung (đổi mã: python cong_cu/doi_ma_xem.py MA_MOI). Trang chỉ chạy tiếp sau khi mở khoá.
 window.GATE = new Promise(function (ok) {
-  const H = 'b12a116f67c20df7fa651fcbbbdc36482c59f30a4b4514f171ec84e264f2b42e', K = 'chc01-360-ma';
+  const H = 'be009124c5bcfb5628e90691ec8c33a74f234be951a0dff0e23fad484d719e5d', K = 'chc01-360-ma';
   const gate = document.getElementById('gate'), inp = document.getElementById('gateIn'), err = document.getElementById('gateErr');
   const hash = async m => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chc01-360|' + m.replace(/\s+/g, '').toUpperCase())); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); };
   const open = () => { gate.classList.add('off'); setTimeout(() => gate.remove(), 500); ok(); };
@@ -195,8 +195,8 @@ window.GATE = new Promise(function (ok) {
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="noi_dung.js?v=24"></script>
-<script src="du_lieu.js?v=24"></script>
-<script type="module" src="app.js?v=24"></script>
+<script src="noi_dung.js?v=25"></script>
+<script src="du_lieu.js?v=25"></script>
+<script type="module" src="app.js?v=25"></script>
 </body>
 </html>
