@@ -6,6 +6,12 @@ import { EquirectangularTilesAdapter } from '@photo-sphere-viewer/equirectangula
 import { AutorotatePlugin } from '@photo-sphere-viewer/autorotate-plugin';
 import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, TextureLoader, CanvasTexture, DoubleSide, SRGBColorSpace, Vector3 } from 'three';
 
+if (!window.GATE) {                                       // máy còn giữ trang cũ (chưa có khoá) -> tải lại bản mới nhất
+  let n = 0; try { n = +sessionStorage.getItem('chc01-rl') || 0; sessionStorage.setItem('chc01-rl', n + 1); } catch (e) {}
+  if (n < 2) location.replace(location.pathname + '?r=' + Date.now() + location.hash);
+  else document.body.innerHTML = '<div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#0b1d33;color:#fff;font:600 17px/1.5 sans-serif;text-align:center">Trang vừa được cập nhật.<br>Anh/chị vui lòng đóng và mở lại link.<br><br><a style="color:#e7c16b" href="tel:0969418896">Ms Phương · 0969 418 896</a></div>';
+  await new Promise(() => {});
+}
 await window.GATE;                                       // chờ nhập đúng mã xem (index.html) rồi mới tải ảnh
 
 {
