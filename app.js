@@ -6,6 +6,8 @@ import { EquirectangularTilesAdapter } from '@photo-sphere-viewer/equirectangula
 import { AutorotatePlugin } from '@photo-sphere-viewer/autorotate-plugin';
 import { Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, TextureLoader, CanvasTexture, DoubleSide, SRGBColorSpace, Vector3 } from 'three';
 
+await window.GATE;                                       // chờ nhập đúng mã xem (index.html) rồi mới tải ảnh
+
 {
   const T = window.TOUR, ND = window.NOI_DUNG, S = T.scenes;
   const $ = id => document.getElementById(id);

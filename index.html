@@ -9,13 +9,14 @@
 <meta property="og:title" content="Flycam 360° Tòa CHC01 – KĐT Thanh Hà Cienco 5">
 <meta property="og:image" content="img/bia.jpg">
 <meta name="theme-color" content="#0b1d33">
+<meta name="robots" content="noindex,nofollow,noimageindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%23e6a33a%27/%3E%3Cpath d=%27M14 28V15h4v13m4 0V12h4v16%27 stroke=%27%231d1406%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/core@5.15.1/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@photo-sphere-viewer/markers-plugin@5.15.1/index.css">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=24">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.min.js",
@@ -29,6 +30,35 @@
 <body>
 <div id="viewer"></div>
 <a class="topline" id="topline" href="#"></a>
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <div class="gate-logo"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#e6a33a"/><path d="M14 28V15h4v13m4 0V12h4v16" stroke="#1d1406" stroke-width="3" fill="none"/></svg></div>
+    <small>Trang dành cho đối tác</small>
+    <b>Flycam 360° Tòa CHC01</b>
+    <p>Nhập mã xem để vào trang</p>
+    <input id="gateIn" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Mã xem" aria-label="Mã xem">
+    <button type="submit">Xem trang</button>
+    <span class="gate-err" id="gateErr" hidden>Mã chưa đúng, anh/chị vui lòng kiểm tra lại</span>
+    <a class="gate-call" href="tel:0969418896">Chưa có mã? Gọi <b>Ms Phương · 0969 418 896</b></a>
+  </form>
+</div>
+<script>
+// Khoá xem bằng mã chung (đổi mã: python cong_cu/doi_ma_xem.py MA_MOI). Trang chỉ chạy tiếp sau khi mở khoá.
+window.GATE = new Promise(function (ok) {
+  const H = 'b12a116f67c20df7fa651fcbbbdc36482c59f30a4b4514f171ec84e264f2b42e', K = 'chc01-360-ma';
+  const gate = document.getElementById('gate'), inp = document.getElementById('gateIn'), err = document.getElementById('gateErr');
+  const hash = async m => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chc01-360|' + m.replace(/\s+/g, '').toUpperCase())); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); };
+  const open = () => { gate.classList.add('off'); setTimeout(() => gate.remove(), 500); ok(); };
+  let saved = null; try { saved = localStorage.getItem(K); } catch (e) {}
+  if (saved === H) return open();
+  gate.classList.add('on'); setTimeout(() => inp.focus(), 50);
+  document.getElementById('gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (await hash(inp.value) === H) { try { localStorage.setItem(K, H); } catch (x) {} open(); }
+    else { err.hidden = false; inp.select(); gate.querySelector('.gate-card').animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], { duration: 260 }); }
+  });
+});
+</script>
 
 <!-- Màn mở đầu -->
 <section id="intro" class="intro">
@@ -165,8 +195,8 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="noi_dung.js?v=22"></script>
-<script src="du_lieu.js?v=22"></script>
-<script type="module" src="app.js?v=22"></script>
+<script src="noi_dung.js?v=24"></script>
+<script src="du_lieu.js?v=24"></script>
+<script type="module" src="app.js?v=24"></script>
 </body>
 </html>
