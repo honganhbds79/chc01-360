@@ -40,17 +40,18 @@ await window.GATE;                                       // chờ nhập đúng 
   const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 820;
   const LV = [{ width: 4096, cols: 4, rows: 2, p: '0' }, { width: 8192, cols: 8, rows: 4, p: 'm' }]
     .concat(MOBILE ? [] : [{ width: 12000, cols: 8, rows: 4, p: '1' }]);
+  const AV = 'm2';                                       // phiên bản ảnh 360 (đổi khi dựng lại màu ảnh để máy khách tải ảnh mới)
   const panoOf = s => ({
-    baseUrl: `pano/${s.id}/base.jpg`,
+    baseUrl: `pano/${s.id}/base.jpg?${AV}`,
     levels: LV.map(({ width, cols, rows }) => ({ width, cols, rows })),
-    tileUrl: (c, r, l) => `pano/${s.id}/${LV[l].p}_${c}_${r}.jpg`,
+    tileUrl: (c, r, l) => `pano/${s.id}/${LV[l].p}_${c}_${r}.jpg?${AV}`,
   });
   const portrait = () => innerHeight > innerWidth * 1.15;
   const sp = s => Math.max(-72, s.start.pitch - (portrait() ? 9 : 0));      // khung dọc: cúi thêm để CHC01 lên giữa
   const fromHash = () => { const m = location.hash.match(/^#canh-(\d+)$/); const n = m ? +m[1] - 1 : 0; return n >= 0 && n < S.length ? n : 0; };
   st.i = fromHash();
   const s0 = S[st.i];
-  $('introBg').style.backgroundImage = `url(pano/${s0.id}/thumb.jpg)`;
+  $('introBg').style.backgroundImage = `url(pano/${s0.id}/thumb.jpg?${AV})`;
 
   try {                                                 // điện thoại màn dpr 3: vẽ ở 2 là đủ nét, nhẹ hơn nhiều
     const real = window.devicePixelRatio || 1;
@@ -420,7 +421,7 @@ await window.GATE;                                       // chờ nhập đúng 
     $('btnPrev').disabled = st.i === 0; $('btnNext').disabled = st.i === S.length - 1;
   }
   $('altBtns').addEventListener('click', e => { const b = e.target.closest('.altb'); if (b) goKeep(S.findIndex(s => s.id === b.dataset.id)); });
-  $('strip').innerHTML = S.map((s, k) => `<button type="button" class="th" data-i="${k}"><img src="pano/${s.id}/thumb.jpg" alt="" loading="lazy"><span>${esc(s.ten)}<small>Bay ${s.cao} m</small></span></button>`).join('');
+  $('strip').innerHTML = S.map((s, k) => `<button type="button" class="th" data-i="${k}"><img src="pano/${s.id}/thumb.jpg?${AV}" alt="" loading="lazy"><span>${esc(s.ten)}<small>Bay ${s.cao} m</small></span></button>`).join('');
   $('strip').addEventListener('click', e => { const b = e.target.closest('.th'); if (b) go(+b.dataset.i); });
   $('btnStrip').addEventListener('click', () => { const o = $('strip').hidden; $('strip').hidden = !o; $('dock').classList.toggle('open', o); if (o) $('strip').children[st.i]?.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   $('btnPrev').addEventListener('click', () => go(st.i - 1));
